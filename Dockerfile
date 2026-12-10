@@ -4,20 +4,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     python3-pip \
     curl \
-    unzip \
-    jq \
     libfreetype6 \
     fontconfig \
+    libxext6 \
+    libxrender1 \
+    libxtst6 \
+    libxi6 \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /opt
-RUN ZIP_URL=$(curl -s https://api.github.com/repos/Audiveris/audiveris/releases/latest | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url' | head -n 1) \
-    && echo "Descargando: $ZIP_URL" \
-    && curl -fSL --retry 3 "$ZIP_URL" -o audiveris.zip \
-    && unzip -q audiveris.zip \
-    && rm audiveris.zip \
-    && ln -s $(find /opt -maxdepth 3 -type f -name "Audiveris" | head -n 1) /usr/local/bin/audiveris \
-    && chmod +x /usr/local/bin/audiveris
+WORKDIR /tmp
+RUN curl -fSL -A "Mozilla/5.0" "https://github.com/Audiveris/audiveris/releases/download/5.3.1/Audiveris-5.3.1-ubuntu22.04-x86_64.deb" -o audiveris.deb \
+    && apt-get update && apt-get install -y ./audiveris.deb \
+    && rm -rf /tmp/audiveris.deb /var/lib/apt/lists/* \
+    && ln -sf /opt/audiveris/bin/Audiveris /usr/local/bin/audiveris
 
 WORKDIR /app
 RUN pip3 install --no-cache-dir --break-system-packages fastapi uvicorn python-multipart
