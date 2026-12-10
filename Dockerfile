@@ -5,15 +5,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-pip \
     curl \
     unzip \
+    jq \
     libfreetype6 \
     fontconfig \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt
-RUN curl -fSL --retry 3 https://github.com/Audiveris/audiveris/releases/download/5.3.1/Audiveris-5.3.1.zip -o audiveris.zip \
+RUN ZIP_URL=$(curl -s https://api.github.com/repos/Audiveris/audiveris/releases/latest | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url' | head -n 1) \
+    && echo "Descargando: $ZIP_URL" \
+    && curl -fSL --retry 3 "$ZIP_URL" -o audiveris.zip \
     && unzip -q audiveris.zip \
     && rm audiveris.zip \
-    && chmod +x /opt/Audiveris-5.3.1/bin/Audiveris
+    && ln -s $(find /opt -maxdepth 3 -type f -name "Audiveris" | head -n 1) /usr/local/bin/audiveris \
+    && chmod +x /usr/local/bin/audiveris
 
 WORKDIR /app
 RUN pip3 install --no-cache-dir --break-system-packages fastapi uvicorn python-multipart
