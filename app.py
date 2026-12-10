@@ -17,7 +17,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-AUDIVERIS_BIN = "/opt/Audiveris-5.3.1/bin/Audiveris"
+AUDIVERIS_BIN = "audiveris"
 
 
 @app.get("/")
