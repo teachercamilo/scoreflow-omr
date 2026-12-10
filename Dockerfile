@@ -1,9 +1,9 @@
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:17-jdk-jammy
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
     python3 \
     python3-pip \
-    curl \
     libfreetype6 \
     fontconfig \
     libxext6 \
@@ -12,11 +12,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxi6 \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /tmp
-RUN curl -fSL -A "Mozilla/5.0" "https://github.com/Audiveris/audiveris/releases/download/5.3.1/Audiveris-5.3.1-ubuntu22.04-x86_64.deb" -o audiveris.deb \
-    && apt-get update && apt-get install -y ./audiveris.deb \
-    && rm -rf /tmp/audiveris.deb /var/lib/apt/lists/* \
-    && ln -sf /opt/audiveris/bin/Audiveris /usr/local/bin/audiveris
+WORKDIR /opt
+RUN git clone --depth 1 https://github.com/Audiveris/audiveris.git \
+    && cd /opt/audiveris \
+    && chmod +x gradlew \
+    && ./gradlew installDist --no-daemon \
+    && ln -sf /opt/audiveris/app/build/install/Audiveris/bin/Audiveris /usr/local/bin/audiveris
 
 WORKDIR /app
 RUN pip3 install --no-cache-dir --break-system-packages fastapi uvicorn python-multipart
